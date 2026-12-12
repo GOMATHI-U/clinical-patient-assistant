@@ -1,6 +1,15 @@
+# Secrets
 .env
-.venv/
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Python
 __pycache__/
-*.pyc
-.streamlit/
-data/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Generated files
+extraction_result.json

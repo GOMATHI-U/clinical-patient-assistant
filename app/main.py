@@ -1,4 +1,3 @@
-
 import os
 import json
 import html
@@ -63,93 +62,152 @@ for key, value in DEFAULTS.items():
 
 
 # ==========================================================
-# PREMIUM UI DESIGN
+# PREMIUM UI DESIGN  (UI ONLY)
 # ==========================================================
 
 st.markdown("""
 <style>
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap');
 
 :root {
-    --primary: #087F78;
-    --primary-dark: #075D59;
-    --ink: #17383D;
-    --muted: #788D90;
-    --border: #E3ECE9;
-    --background: #F5F8F7;
+    --primary: #0A7C72;
+    --primary-dark: #06494A;
+    --pulse: #19C3A6;
+    --ink: #0E2A2F;
+    --muted: #6B8587;
+    --border: #D9E8E3;
+    --background: #F2F8F6;
+    --coral: #E8575A;
 }
 
 html, body, [class*="css"] {
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Figtree', sans-serif;
 }
 
+/* ---------- ECG-paper background ---------- */
+
 .stApp {
-    background: var(--background);
+    background-color: var(--background);
+    background-image:
+        linear-gradient(rgba(10,124,114,0.085) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(10,124,114,0.085) 1px, transparent 1px),
+        linear-gradient(rgba(10,124,114,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(10,124,114,0.04) 1px, transparent 1px);
+    background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    background-attachment: fixed;
     color: var(--ink);
+}
+
+[data-testid="stAppViewContainer"],
+[data-testid="stMain"],
+[data-testid="stHeader"] {
+    background: transparent !important;
 }
 
 .block-container {
+    position: relative;
+    z-index: 1;
     max-width: 1450px;
     padding-top: 2rem;
     padding-bottom: 3rem;
+    animation: page-in 0.55s ease both;
 }
 
-[data-testid="stSidebar"] {
-    background: #FFFFFF;
-    border-right: 1px solid var(--border);
+@keyframes page-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
-[data-testid="stSidebar"] > div:first-child {
-    padding-top: 1.2rem;
+[data-testid="stElementContainer"]:has(.bg-layer),
+[data-testid="element-container"]:has(.bg-layer) {
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
+
+.bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.bg-ecg {
+    position: absolute;
+    left: 0;
+    bottom: 9%;
+    width: 100%;
+    height: 200px;
+}
+
+.ecg-base {
+    fill: none;
+    stroke: rgba(25,195,166,0.25);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.bg-ecg .ecg-base {
+    stroke: rgba(10,124,114,0.14);
+}
+
+.ecg-pulse {
+    fill: none;
+    stroke: #19C3A6;
+    stroke-width: 2.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 130 870;
+    stroke-dashoffset: 130;
+    filter: drop-shadow(0 0 4px rgba(25,195,166,0.85));
+    animation: ecg-run 6s linear infinite;
+}
+
+@keyframes ecg-run {
+    from { stroke-dashoffset: 130; }
+    to   { stroke-dashoffset: -870; }
+}
+
+.fl {
+    position: absolute;
+    fill: rgba(10,124,114,0.10);
+    animation: drift 28s ease-in-out infinite;
+}
+
+.f1 { left: 30%; top: 12%; width: 34px; animation-duration: 26s; }
+.f2 { left: 62%; top: 22%; width: 22px; animation-duration: 32s; animation-delay: -6s; }
+.f3 { left: 84%; top: 8%;  width: 40px; animation-duration: 30s; animation-delay: -12s; }
+.f4 { left: 45%; top: 58%; width: 26px; animation-duration: 36s; animation-delay: -3s; }
+.f5 { left: 92%; top: 54%; width: 30px; animation-duration: 29s; animation-delay: -18s; }
+
+.cell {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(25,195,166,0.22);
+    background: radial-gradient(circle at 35% 35%, rgba(25,195,166,0.20), transparent 62%);
+    animation: drift 34s ease-in-out infinite;
+}
+
+.c1 { left: 24%; top: 70%; width: 74px; height: 74px; }
+.c2 { left: 74%; top: 38%; width: 46px; height: 46px; animation-duration: 40s; animation-delay: -9s; }
+.c3 { left: 55%; top: 6%;  width: 58px; height: 58px; animation-duration: 38s; animation-delay: -20s; }
+
+@keyframes drift {
+    0%   { transform: translate(0, 0) rotate(0deg); }
+    50%  { transform: translate(18px, -34px) rotate(90deg); }
+    100% { transform: translate(0, 0) rotate(180deg); }
+}
+
+/* ---------- Typography ---------- */
 
 h1, h2, h3, h4 {
-    font-family: 'Manrope', sans-serif !important;
+    font-family: 'Fraunces', serif !important;
     color: var(--ink);
-    letter-spacing: -0.5px;
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 5px 25px 5px;
-}
-
-.brand-icon {
-    width: 43px;
-    height: 43px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #0C988A, #075D59);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 23px;
-    font-weight: 800;
-}
-
-.brand-name {
-    font-family: Manrope;
-    font-size: 20px;
-    font-weight: 800;
-    color: #17383D;
-}
-
-.brand-sub {
-    font-size: 9px;
-    letter-spacing: 1.5px;
-    color: #8A9B9D;
-    font-weight: 700;
-}
-
-.nav-caption {
-    color: #9AA9AA;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: 1.7px;
-    padding: 10px 5px;
+    letter-spacing: -0.4px;
 }
 
 .page-kicker {
@@ -161,82 +219,295 @@ h1, h2, h3, h4 {
 }
 
 .page-title {
-    font-family: Manrope;
-    color: #17383D;
-    font-size: 36px;
-    font-weight: 800;
-    letter-spacing: -1.5px;
-    line-height: 1.2;
+    font-family: 'Fraunces', serif;
+    color: var(--ink);
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -1.2px;
+    line-height: 1.15;
+}
+
+.page-title::after {
+    content: "";
+    display: block;
+    height: 14px;
+    width: 0;
+    margin-top: 12px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 14'><path d='M0 7h28l4-5 5 10 4-5h55' fill='none' stroke='%2319C3A6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat left center;
+    animation: draw-line 1.1s 0.2s ease-out forwards;
+}
+
+@keyframes draw-line {
+    from { width: 0; }
+    to   { width: 96px; }
 }
 
 .page-description {
-    color: #778B8E;
-    font-size: 14px;
+    color: #5F7A7D;
+    font-size: 14.5px;
     line-height: 1.7;
     margin-top: 8px;
     margin-bottom: 25px;
     max-width: 780px;
 }
 
+.section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 28px;
+    margin-bottom: 12px;
+}
+
+.section-description {
+    font-size: 12.5px;
+    color: #6F8689;
+    margin-top: -7px;
+    margin-bottom: 15px;
+}
+
+/* ---------- Sidebar (dark clinical panel) ---------- */
+
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #072326 0%, #0A3336 100%);
+    border-right: 1px solid #124446;
+}
+
+[data-testid="stSidebar"] > div:first-child {
+    padding-top: 1.2rem;
+}
+
+[data-testid="stSidebar"] .stMarkdown,
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] {
+    color: #8FB5B0;
+}
+
+[data-testid="stSidebar"] strong {
+    color: #FFFFFF;
+}
+
+[data-testid="stSidebar"] hr {
+    border-color: #17484A !important;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 5px 6px 5px;
+}
+
+.brand-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #19C3A6, #0A7C72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 23px;
+    font-weight: 800;
+    box-shadow: 0 0 0 0 rgba(25,195,166,0.5);
+    animation: beat 2.4s ease-in-out infinite;
+}
+
+@keyframes beat {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(25,195,166,0.45); }
+    14%      { transform: scale(1.1); box-shadow: 0 0 0 8px rgba(25,195,166,0); }
+    28%      { transform: scale(1); }
+    42%      { transform: scale(1.07); }
+    56%      { transform: scale(1); }
+}
+
+.brand-name {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.brand-sub {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: #6FA6A0;
+    font-weight: 700;
+}
+
+.side-ecg {
+    width: 100%;
+    height: 30px;
+    margin-bottom: 18px;
+}
+
+.nav-caption {
+    color: #5E918B;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    padding: 10px 5px;
+}
+
+[data-testid="stSidebar"] .stButton > button,
+[data-testid="stSidebar"] .stDownloadButton > button {
+    justify-content: flex-start;
+    background: transparent;
+    border: 1px solid transparent;
+    border-left: 3px solid transparent;
+    color: #BBD8D3;
+    box-shadow: none;
+    text-align: left;
+}
+
+[data-testid="stSidebar"] .stButton > button p,
+[data-testid="stSidebar"] .stDownloadButton > button p {
+    color: inherit;
+}
+
+[data-testid="stSidebar"] .stButton > button:hover,
+[data-testid="stSidebar"] .stDownloadButton > button:hover {
+    background: rgba(25,195,166,0.10);
+    border-color: rgba(25,195,166,0.25);
+    color: #FFFFFF;
+    transform: translateX(3px);
+}
+
+[data-testid="stSidebar"] .stButton > button[kind="primary"],
+[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"] {
+    background: linear-gradient(90deg, rgba(25,195,166,0.22), rgba(25,195,166,0.04));
+    border: 1px solid rgba(25,195,166,0.18);
+    border-left: 3px solid #19C3A6;
+    color: #FFFFFF;
+    box-shadow: none;
+}
+
+[data-testid="stSidebar"] .stButton > button[kind="primary"]:hover,
+[data-testid="stSidebar"] .stButton > button[data-testid="stBaseButton-primary"]:hover {
+    background: linear-gradient(90deg, rgba(25,195,166,0.30), rgba(25,195,166,0.08));
+    color: #FFFFFF;
+}
+
+/* ---------- Hero ---------- */
+
 .hero {
-    background: linear-gradient(120deg, #E4F4EF, #F1F8F6);
-    border: 1px solid #D8EAE4;
-    border-radius: 22px;
-    padding: 30px;
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(800px 320px at 88% -10%, rgba(25,195,166,0.30), transparent 62%),
+        linear-gradient(120deg, #06383A, #0A5754);
+    border: 1px solid #0E6A64;
+    border-radius: 24px;
+    padding: 36px;
     margin-bottom: 22px;
+    box-shadow: 0 22px 44px -22px rgba(6,73,74,0.6);
+}
+
+.hero-ecg {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 62%;
+    height: 100%;
+    z-index: 0;
+}
+
+.hero-ecg .ecg-base {
+    stroke: rgba(25,195,166,0.22);
+}
+
+.hero-label,
+.hero-title,
+.hero-description,
+.hero .pill {
+    position: relative;
+    z-index: 1;
 }
 
 .hero-label {
-    color: #087F78;
+    color: #5FE0C8;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 1.5px;
 }
 
+.hero-label::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #19C3A6;
+    margin-right: 9px;
+    animation: blink 1.4s ease-in-out infinite;
+}
+
+@keyframes blink {
+    0%, 100% { opacity: 1; box-shadow: 0 0 8px #19C3A6; }
+    50%      { opacity: 0.25; box-shadow: none; }
+}
+
 .hero-title {
-    font-family: Manrope;
-    color: #17383D;
-    font-size: 29px;
-    font-weight: 800;
-    line-height: 1.3;
-    margin-top: 10px;
+    font-family: 'Fraunces', serif;
+    color: #FFFFFF;
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.8px;
+    margin-top: 12px;
 }
 
 .hero-description {
-    color: #66817F;
-    font-size: 14px;
+    color: #A9D0CA;
+    font-size: 14.5px;
     line-height: 1.8;
-    max-width: 680px;
-    margin-top: 10px;
+    max-width: 560px;
+    margin-top: 12px;
 }
 
-.section-title {
-    font-family: Manrope;
-    font-size: 19px;
-    font-weight: 800;
-    color: #17383D;
-    margin-top: 26px;
-    margin-bottom: 12px;
+.hero .pill {
+    background: rgba(25,195,166,0.12);
+    border: 1px solid rgba(25,195,166,0.5);
+    color: #7BEBD4;
 }
 
-.section-description {
-    font-size: 12px;
-    color: #829396;
-    margin-top: -7px;
-    margin-bottom: 15px;
-}
+/* ---------- Cards ---------- */
 
 .metric-card {
-    background: white;
+    position: relative;
+    background: rgba(255,255,255,0.92);
     border: 1px solid var(--border);
     border-radius: 17px;
     padding: 19px;
     min-height: 120px;
-    box-shadow: 0 3px 12px rgba(23,56,61,0.025);
+    box-shadow: 0 3px 12px rgba(23,56,61,0.04);
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.metric-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 3px;
+    width: 42px;
+    background: linear-gradient(90deg, #19C3A6, #0A7C72);
+    border-radius: 0 0 3px 0;
+    transition: width 0.35s ease;
+}
+
+.metric-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 26px -12px rgba(10,124,114,0.28);
+}
+
+.metric-card:hover::before {
+    width: 100%;
 }
 
 .metric-label {
-    color: #829396;
+    color: #6F8689;
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
@@ -244,16 +515,16 @@ h1, h2, h3, h4 {
 }
 
 .metric-value {
-    color: #17383D;
-    font-family: Manrope;
-    font-size: 28px;
-    font-weight: 800;
+    color: var(--ink);
+    font-family: 'Fraunces', serif;
+    font-size: 30px;
+    font-weight: 600;
     margin-top: 10px;
 }
 
 .metric-description {
-    color: #93A1A2;
-    font-size: 11px;
+    color: #8A9FA0;
+    font-size: 11.5px;
     margin-top: 3px;
 }
 
@@ -265,33 +536,42 @@ h1, h2, h3, h4 {
 }
 
 .callout {
-    background: #EDF7F3;
-    border-left: 3px solid #087F78;
+    background: rgba(232,246,241,0.95);
+    border-left: 3px solid var(--primary);
     border-radius: 0 12px 12px 0;
-    padding: 15px;
-    color: #58736F;
+    padding: 15px 18px;
+    color: #476863;
     font-size: 13px;
     line-height: 1.7;
     margin: 15px 0;
 }
 
+.callout::before {
+    content: "✚";
+    color: var(--primary);
+    font-weight: 800;
+    margin-right: 10px;
+}
+
 .pill {
     display: inline-block;
-    padding: 5px 11px;
+    padding: 5px 12px;
     border-radius: 30px;
-    background: #E6F4EF;
+    background: #E0F3EE;
     color: #08776F;
     font-size: 10px;
     font-weight: 800;
     letter-spacing: 0.5px;
 }
 
+/* ---------- Stepper ---------- */
+
 .stepper {
     display: flex;
     align-items: center;
-    background: white;
+    background: rgba(255,255,255,0.92);
     border: 1px solid var(--border);
-    border-radius: 15px;
+    border-radius: 16px;
     padding: 17px;
     margin: 20px 0;
 }
@@ -310,65 +590,80 @@ h1, h2, h3, h4 {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #EDF1F0;
+    background: #EAF1EF;
     color: #809193;
     font-weight: 800;
     font-size: 12px;
 }
 
 .step-circle.active {
-    background: #087F78;
+    background: var(--primary);
     color: white;
+    animation: ring 2s ease-out infinite;
+}
+
+@keyframes ring {
+    0%   { box-shadow: 0 0 0 0 rgba(25,195,166,0.55); }
+    70%  { box-shadow: 0 0 0 10px rgba(25,195,166,0); }
+    100% { box-shadow: 0 0 0 0 rgba(25,195,166,0); }
 }
 
 .step-circle.done {
-    background: #DDF2E9;
-    color: #08776F;
+    background: #19C3A6;
+    color: #04403B;
 }
 
 .step-label {
     color: #809193;
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 700;
 }
 
 .step-label.active {
-    color: #087F78;
+    color: var(--primary);
 }
 
 .step-line {
-    height: 1px;
-    background: #E4ECE9;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, #C9DDD7 0 6px, transparent 6px 11px);
     flex: 1;
     margin: 0 10px;
 }
 
-.stButton > button {
-    border-radius: 11px;
-    border: 1px solid #DFE9E6;
+/* ---------- Controls ---------- */
+
+.stButton > button,
+.stDownloadButton > button {
+    border-radius: 12px;
+    border: 1px solid #D3E4DF;
     background: white;
-    color: #36575A;
+    color: #2F5558;
     font-weight: 700;
     min-height: 42px;
     transition: all 0.2s ease;
 }
 
-.stButton > button:hover {
-    border-color: #087F78;
-    color: #087F78;
-    background: #F0F8F5;
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: #EDF8F5;
+    transform: translateY(-1px);
 }
 
-.stButton > button[kind="primary"] {
-    background: linear-gradient(135deg, #0B9185, #08736D);
+.stButton > button[kind="primary"],
+.stButton > button[data-testid="stBaseButton-primary"] {
+    background: linear-gradient(135deg, #12A895, #08736D);
     color: white;
     border: none;
-    box-shadow: 0 5px 14px rgba(8,127,120,0.16);
+    box-shadow: 0 6px 16px rgba(8,127,120,0.25);
 }
 
-.stButton > button[kind="primary"]:hover {
-    background: #075D59;
+.stButton > button[kind="primary"]:hover,
+.stButton > button[data-testid="stBaseButton-primary"]:hover {
+    background: linear-gradient(135deg, #0E9484, #06524F);
     color: white;
+    box-shadow: 0 10px 22px rgba(8,127,120,0.32);
 }
 
 [data-testid="stMetric"] {
@@ -384,35 +679,74 @@ h1, h2, h3, h4 {
     overflow: hidden;
 }
 
+[data-testid="stAlert"] {
+    border-radius: 12px;
+}
+
+[data-testid="stExpander"] {
+    background: rgba(255,255,255,0.9);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
 div[data-testid="stFileUploader"] {
-    background: white;
-    border: 1px dashed #A8C9C0;
+    background: rgba(255,255,255,0.95);
+    border: 1.5px dashed #8FC7BA;
     border-radius: 16px;
     padding: 15px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+div[data-testid="stFileUploader"]:hover {
+    border-color: #19C3A6;
+    box-shadow: 0 0 0 4px rgba(25,195,166,0.12);
 }
 
 .stTextArea textarea, .stTextInput input {
     border-radius: 10px !important;
+    background: rgba(255,255,255,0.95) !important;
+}
+
+.stTextArea textarea:focus, .stTextInput input:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(25,195,166,0.18) !important;
 }
 
 .chat-question {
-    background: #E8F5F0;
-    border: 1px solid #D9EBE4;
-    border-radius: 15px 15px 3px 15px;
+    background: #DDF3EC;
+    border: 1px solid #C9E8DE;
+    border-radius: 16px 16px 3px 16px;
     padding: 13px 16px;
     margin: 12px 0 12px 12%;
 }
 
 .footer {
-    color: #9AA8A9;
+    color: #8FA3A4;
     font-size: 11px;
-    border-top: 1px solid #E3ECE9;
+    border-top: 1px solid #D9E8E3;
     margin-top: 40px;
     padding-top: 15px;
 }
 
 #MainMenu, footer {
     visibility: hidden;
+}
+
+@media (max-width: 768px) {
+    .page-title { font-size: 30px; }
+    .hero { padding: 24px; }
+    .hero-title { font-size: 27px; }
+    .hero-ecg { width: 100%; opacity: 0.5; }
+    .stepper { flex-wrap: wrap; gap: 10px; }
+    .chat-question { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    .page-title::after { width: 96px; }
 }
 
 </style>
@@ -422,6 +756,45 @@ div[data-testid="stFileUploader"] {
 # ==========================================================
 # HELPER FUNCTIONS
 # ==========================================================
+
+def html_block(markup):
+    """Strip indentation/blank lines so Markdown never treats HTML as code."""
+    return "\n".join(
+        line.strip() for line in markup.splitlines() if line.strip()
+    )
+
+
+def render_background():
+    beat = (
+        "h120 q15 -20 30 0 h20 l10 10 l15 -90 l20 140 "
+        "l12 -60 h30 q20 -30 40 0 h103"
+    )
+    path = f"M0 100 {beat} {beat} {beat} {beat}"
+    cross = '<path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z"/>'
+
+    st.markdown(
+        html_block(f"""
+        <div class="bg-layer">
+        <svg class="bg-ecg" viewBox="0 0 1600 200" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+        <path class="ecg-base" d="{path}"/>
+        <path class="ecg-pulse" pathLength="1000" d="{path}"/>
+        </svg>
+        <svg class="fl f1" viewBox="0 0 24 24" aria-hidden="true">{cross}</svg>
+        <svg class="fl f2" viewBox="0 0 24 24" aria-hidden="true">{cross}</svg>
+        <svg class="fl f3" viewBox="0 0 24 24" aria-hidden="true">{cross}</svg>
+        <svg class="fl f4" viewBox="0 0 24 24" aria-hidden="true">{cross}</svg>
+        <svg class="fl f5" viewBox="0 0 24 24" aria-hidden="true">{cross}</svg>
+        <span class="cell c1"></span>
+        <span class="cell c2"></span>
+        <span class="cell c3"></span>
+        </div>
+        """),
+        unsafe_allow_html=True,
+    )
+
+
+render_background()
+
 
 def header(kicker, title, description):
     st.markdown(
@@ -563,15 +936,19 @@ def show_stepper():
 
 with st.sidebar:
 
-    st.markdown("""
+    st.markdown(html_block("""
     <div class="brand">
-        <div class="brand-icon">✚</div>
-        <div>
-            <div class="brand-name">Clarity.</div>
-            <div class="brand-sub">CLINICAL INTELLIGENCE</div>
-        </div>
+    <div class="brand-icon">✚</div>
+    <div>
+    <div class="brand-name">Clarity.</div>
+    <div class="brand-sub">CLINICAL INTELLIGENCE</div>
     </div>
-    """, unsafe_allow_html=True)
+    </div>
+    <svg class="side-ecg" viewBox="0 0 220 30" preserveAspectRatio="none" aria-hidden="true">
+    <path class="ecg-base" d="M0 15 h24 l4 4 l6 -14 l8 22 l5 -12 h14 q6 -6 12 0 h36 l4 4 l6 -14 l8 22 l5 -12 h14 q6 -6 12 0 h30"/>
+    <path class="ecg-pulse" pathLength="1000" d="M0 15 h24 l4 4 l6 -14 l8 22 l5 -12 h14 q6 -6 12 0 h36 l4 4 l6 -14 l8 22 l5 -12 h14 q6 -6 12 0 h30"/>
+    </svg>
+    """), unsafe_allow_html=True)
 
     st.markdown(
         '<div class="nav-caption">WORKSPACE</div>',
@@ -659,25 +1036,33 @@ if st.session_state.page == "Dashboard":
         "An intelligent workspace for understanding clinical information through structured extraction, simplified explanations and evidence review.",
     )
 
-    st.markdown("""
+    hero_beat = (
+        "h50 q10 -14 20 0 h20 l8 8 l12 -72 l16 110 "
+        "l10 -46 h24 q16 -24 32 0"
+    )
+    hero_path = f"M0 110 h30 {hero_beat} {hero_beat} {hero_beat}"
+
+    st.markdown(html_block(f"""
     <div class="hero">
-        <div class="hero-label">CLINICAL REPORT INTELLIGENCE</div>
-        <div class="hero-title">
-            From complex reports<br>to clearer understanding.
-        </div>
-        <div class="hero-description">
-            Extract important clinical facts, understand technical
-            medical terminology and review generated explanations
-            against the original report.
-        </div>
-        <br>
-        <span class="pill">EXTRACT</span>
-        &nbsp;
-        <span class="pill">EXPLAIN</span>
-        &nbsp;
-        <span class="pill">VERIFY</span>
+    <svg class="hero-ecg" viewBox="0 0 600 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <path class="ecg-base" d="{hero_path}"/>
+    <path class="ecg-pulse" pathLength="1000" d="{hero_path}"/>
+    </svg>
+    <div class="hero-label">CLINICAL REPORT INTELLIGENCE</div>
+    <div class="hero-title">From complex reports<br>to clearer understanding.</div>
+    <div class="hero-description">
+    Extract important clinical facts, understand technical
+    medical terminology and review generated explanations
+    against the original report.
     </div>
-    """, unsafe_allow_html=True)
+    <br>
+    <span class="pill">EXTRACT</span>
+    &nbsp;
+    <span class="pill">EXPLAIN</span>
+    &nbsp;
+    <span class="pill">VERIFY</span>
+    </div>
+    """), unsafe_allow_html=True)
 
     show_stepper()
 
@@ -784,13 +1169,13 @@ elif st.session_state.page == "Upload Report":
             uploaded = st.file_uploader(
                 "Choose report",
                 type=[
-                    "pdf", "docx", "png", "jpg",
+                    "pdf", "docx", "txt", "png", "jpg",
                     "jpeg", "tif", "tiff", "bmp",
                 ],
                 label_visibility="collapsed",
             )
 
-            st.caption("PDF · DOCX · PNG · JPG · TIFF · BMP")
+            st.caption("PDF · DOCX · TXT · PNG · JPG · TIFF · BMP")
 
             if uploaded:
 
@@ -1064,17 +1449,30 @@ elif st.session_state.page == "Simplified Report":
 
             section("Medical glossary")
 
-            glossary = explanation.get("glossary", {})
+            glossary = explanation.get("glossary", [])
 
             if glossary:
 
-                glossary_df = pd.DataFrame([
-                    {
-                        "Medical term": term,
-                        "Simple explanation": meaning,
-                    }
-                    for term, meaning in glossary.items()
-                ])
+                # Current schema: list of GlossaryItem dicts.
+                # Old dictionary format is still supported.
+                if isinstance(glossary, dict):
+                    glossary_rows = [
+                        {
+                            "Medical term": term,
+                            "Simple explanation": meaning,
+                        }
+                        for term, meaning in glossary.items()
+                    ]
+                else:
+                    glossary_rows = [
+                        {
+                            "Medical term": item.get("term", ""),
+                            "Simple explanation": item.get("definition", ""),
+                        }
+                        for item in glossary
+                    ]
+
+                glossary_df = pd.DataFrame(glossary_rows)
 
                 st.dataframe(
                     glossary_df,
@@ -1223,6 +1621,7 @@ elif st.session_state.page == "Ask Your Report":
                                 st.markdown(f"> {quote}")
 
 
+
 # ==========================================================
 # VERIFICATION
 # ==========================================================
@@ -1247,15 +1646,10 @@ elif st.session_state.page == "Verification":
 
     else:
 
-        if st.button(
-            "✓ Run verification",
-            type="primary",
-        ):
+        if st.button("✓ Run verification", type="primary"):
 
             try:
-
                 with st.spinner("Checking fact preservation..."):
-
                     st.session_state.validation = run_validation()
 
                 st.rerun()
@@ -1267,64 +1661,78 @@ elif st.session_state.page == "Verification":
 
         if validation:
 
-            missing = validation.get(
-                "missing_numeric_tokens", []
+            # Collect every validation category
+            issue_categories = {
+                "Numeric tokens": "missing_numeric_tokens",
+                "Evidence quotations": "evidence_quote_issues",
+                "Missing clinical facts": "missing_facts",
+                "Source value mismatches": "source_value_issues",
+                "Fact name mismatches": "fact_name_issues",
+                "Negation issues": "negation_issues",
+                "Uncertainty issues": "uncertainty_issues",
+                "Additional review flags": "review_flags",
+            }
+
+            total_issues = sum(
+                len(validation.get(key, []) or [])
+                for key in issue_categories.values()
             )
 
-            quote_issues = validation.get(
-                "evidence_quote_issues", []
-            )
-
-            if missing or quote_issues:
-                st.warning(validation.get("status", "Review potential issues."))
+            if total_issues:
+                st.warning(
+                    f"{total_issues} potential issue(s) require review."
+                )
             else:
-                st.success(validation.get("status", "No issues flagged."))
+                st.success(
+                    "No issues detected by these checks."
+                )
 
-            c1, c2 = st.columns(2)
+            c1, c2, c3 = st.columns(3)
 
             with c1:
                 metric_card(
-                    "Numeric tokens flagged",
-                    len(missing),
-                    "Potential omissions to inspect",
+                    "Total findings",
+                    total_issues,
+                    "Items requiring inspection",
                 )
 
             with c2:
                 metric_card(
-                    "Evidence quote issues",
-                    len(quote_issues),
-                    "Quotation mismatches to inspect",
+                    "Numeric tokens flagged",
+                    len(validation.get("missing_numeric_tokens", [])),
+                    "Potential omissions",
                 )
 
-            section("Review findings")
+            with c3:
+                metric_card(
+                    "Evidence quote issues",
+                    len(validation.get("evidence_quote_issues", [])),
+                    "Quotation mismatches",
+                )
 
-            if missing:
+            section("Detailed review findings")
 
-                st.markdown("**Numeric tokens requiring review**")
+            for label, key in issue_categories.items():
 
-                for token in missing:
-                    st.warning(str(token))
+                findings = validation.get(key, []) or []
 
-            else:
-                st.success("No numeric-token omissions were flagged.")
+                with st.expander(
+                    f"{label} ({len(findings)})",
+                    expanded=bool(findings),
+                ):
 
-            if quote_issues:
-
-                st.markdown("**Evidence quotation issues**")
-
-                for issue in quote_issues:
-                    st.write(f"• {issue}")
-
-            else:
-                st.success("No quotation issues were flagged.")
+                    if findings:
+                        for finding in findings:
+                            st.warning(str(finding))
+                    else:
+                        st.success("No issues flagged.")
 
             st.caption(validation.get("note", ""))
 
             st.markdown("""
             <div class="callout">
-                These are preliminary safeguards, not proof of
-                clinical correctness. They do not detect every
-                unsupported statement, altered fact or missing context.
+                These are preliminary rule-based safeguards, not proof
+                of clinical correctness. Human review is still required.
             </div>
             """, unsafe_allow_html=True)
 
@@ -1416,24 +1824,48 @@ elif st.session_state.page == "Evaluation":
 
         section("Fact-preservation evaluation")
 
+
         if st.session_state.validation:
 
             validation = st.session_state.validation
 
-            c1, c2 = st.columns(2)
+            issue_categories = [
+                "missing_numeric_tokens",
+                "evidence_quote_issues",
+                "missing_facts",
+                "source_value_issues",
+                "fact_name_issues",
+                "negation_issues",
+                "uncertainty_issues",
+                "review_flags",
+            ]
+
+            total_issues = sum(
+                len(validation.get(key, []) or [])
+                for key in issue_categories
+            )
+
+            c1, c2, c3 = st.columns(3)
 
             with c1:
+                metric_card(
+                    "Total findings",
+                    total_issues,
+                    "Potential issues for review",
+                )
+
+            with c2:
                 metric_card(
                     "Numeric tokens flagged",
                     len(validation.get("missing_numeric_tokens", [])),
                     "Potential omissions",
                 )
 
-            with c2:
+            with c3:
                 metric_card(
-                    "Quotation issues",
-                    len(validation.get("evidence_quote_issues", [])),
-                    "Evidence mismatches",
+                    "Missing facts",
+                    len(validation.get("missing_facts", [])),
+                    "Potentially omitted facts",
                 )
 
         else:
