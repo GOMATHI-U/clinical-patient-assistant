@@ -30,8 +30,26 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-API_KEY = os.getenv("GEMINI_API_KEY", "")
-MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+# Read API key from local .env or Streamlit Cloud Secrets
+API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
+
+if not API_KEY:
+    try:
+        API_KEY = st.secrets.get("GEMINI_API_KEY", "").strip()
+    except Exception:
+        API_KEY = ""
+
+# Read model configuration
+MODEL = os.getenv("GEMINI_MODEL", "").strip()
+
+if not MODEL:
+    try:
+        MODEL = st.secrets.get(
+            "GEMINI_MODEL",
+            "gemini-3.5-flash-lite"
+        ).strip()
+    except Exception:
+        MODEL = "gemini-3.5-flash-lite"
 
 PAGES = [
     ("⌂", "Dashboard"),
@@ -834,9 +852,17 @@ def metric_card(label, value, description):
 
 def get_client_safely():
     if not API_KEY:
-        st.error("Gemini API key is missing. Check your .env file.")
+        st.error(
+            "Gemini API key is missing. Configure GEMINI_API_KEY "
+            "in your local .env file or Streamlit Cloud Secrets."
+        )
         return None
 
+    try:
+        return get_client(API_KEY)
+    except Exception as exc:
+        st.error(f"Could not initialize Gemini: {exc}")
+        return None
     try:
         return get_client(API_KEY)
     except Exception as exc:
